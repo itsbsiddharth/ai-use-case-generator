@@ -80,8 +80,11 @@ if submitted:
                     sections = local_sections(industry)
                 st.session_state.result = (mode, report(company, industry, live, sections))
         except Exception:
-            st.error("Research failed. Check dependencies, key configuration, network and "
-                     "provider quotas, or try Local suggestions.")
+            if live:
+                st.error("Research failed. Check dependencies, keys, network and provider quotas, "
+                         "or try Local suggestions.")
+            else:
+                st.error("Could not build the local report. Reload the page and try again.")
 
 if "result" in st.session_state:
     previous_mode, markdown = st.session_state.result

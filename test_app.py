@@ -43,6 +43,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("equipment", suggestions("AutoMotive parts")[0][0])
         self.assertIn("customer issues", suggestions("Publishing")[0][0])
 
+    def test_local_failure(self):
+        with patch("src.report.local_sections", side_effect=ValueError):
+            self.submit()
+            self.assertIn("local report", self.app.error[0].value)
+            self.assertFalse(self.app.get("download_button"))
+
     def test_missing_keys(self):
         self.app.radio[0].set_value("Live research").run()
         with (

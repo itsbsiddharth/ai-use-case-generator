@@ -1,6 +1,6 @@
 # AI Use Case Generator
 
-Enter a company and industry to get two pilot ideas, the data each needs and a way to measure results. Download the plan as Markdown.
+In local mode, enter a company and industry to get two pilot ideas, the data each needs and a way to measure results. Download the plan as Markdown.
 
 For example, try **Northwind Market** and **Retail**. The first pilot asks a buyer to review ten products at risk of selling out each morning. Compare stockout days and excess inventory with the current reorder rules.
 

@@ -20,7 +20,7 @@ IDEAS = {
         "Forecast appointment demand",
         "Forecast weekly appointment counts by department for a scheduling team.",
         "Aggregated booking counts, holidays and available slots",
-        "Compare forecast error with the same weekday last month",
+        "Compare weekly forecast error against using the previous week's total",
     ),
     "banking|finance|financial|insurance": (
         "Route incoming documents",

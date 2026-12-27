@@ -1,24 +1,42 @@
 # AI Use Case Generator
 
-In local mode, enter a company and industry to get two pilot ideas, the data each needs and a way to measure results. Download the plan as Markdown.
+Enter a company and industry, choose a mode and select **Generate use cases**. Read the report in the app or save it with **Download report (.md)**.
 
-For example, try **Northwind Market** and **Retail**. The first pilot asks a buyer to review ten products at risk of selling out each morning. Compare stockout days and excess inventory with the current reorder rules.
+| Mode | What you get | Server keys |
+| --- | --- | --- |
+| Local suggestions | Two prewritten pilots with data needs and success measures | None |
+| Gemini | Two tailored pilots with experiments, data needs and success measures, without web search | `GEMINI_API_KEY` |
+| Live research | Company research, use case proposals and resources from CrewAI using OpenAI and Tavily | `OPENAI_API_KEY` and `TAVILY_API_KEY` |
 
 ## Run locally
 
-Use Python 3.12 in a fresh virtual environment.
+Use Python 3.12 in a fresh virtual environment. These commands cover Local suggestions and Gemini.
 
 ```sh
 python -m pip install streamlit==1.41.1 python-dotenv==1.0.0
 python -m streamlit run app.py
 ```
 
-**Local suggestions** works offline after installation. It matches keywords for retail, manufacturing, healthcare, finance and logistics. Other industries get a customer support example. The company name labels the report. This mode uses prewritten examples and never calls a model.
+Try **Northwind Market** and **Retail** in **Local suggestions**. The first pilot asks a buyer to review ten products at risk of selling out each morning. Compare stockout days and excess inventory with the current reorder rules.
 
-## Live research
+Local mode works offline after installation. The company name labels the report. Industry keywords select the first pilot for retail, manufacturing, healthcare, finance or logistics. Other industries get a customer support example. The second pilot covers drafting answers from approved guidance.
 
-Install the optional dependencies with `python -m pip install -r requirements.txt`. Set `OPENAI_API_KEY` and `TAVILY_API_KEY` in your environment or an untracked local `.env` file. Restart Streamlit and choose **Live research**.
+## Connect an optional provider
 
-CrewAI uses OpenAI and Tavily to research the company, propose pilots and find resources. Use public information only. Requests can cost money. Verify the sources before acting on a report.
+Set only the keys for the mode you want. Use server environment variables, an untracked `.env` beside `app.py` or top-level Streamlit secrets. Keep keys out of the form and version control. Restart Streamlit after changing configuration.
 
-Run `python -m unittest -v test_app` to test the form and reports. The live tests use simulated responses.
+**Gemini** uses Google's [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) through the REST API. For example, add this line to your local `.env`, replacing the placeholder.
+
+```dotenv
+GEMINI_API_KEY=your_google_api_key
+```
+
+Choose **Gemini** and try **Northwind Market** with **Grocery delivery**. Check that the proposed workflows exist and that the suggested data is available. Gemini receives both fields and does no web research.
+
+**Live research** requires the full dependencies. Run `python -m pip install -r requirements.txt`, configure both keys and restart the app. Inputs may go to OpenAI and Tavily. Check source links and company claims before using the report.
+
+Use public information only in either online mode. Requests may incur charges against the server owner's account. Limit access before sharing a configured app. If a quota is exhausted, switch to **Local suggestions** or retry later.
+
+## Test offline
+
+Run `python -m unittest -v test_app` from the project directory. The tests simulate provider responses and need no credentials.

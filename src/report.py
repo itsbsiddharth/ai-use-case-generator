@@ -61,9 +61,9 @@ def suggestions(industry):
     return [first, DRAFTING]
 
 
-def local_sections(industry):
+def pilot_sections(pilots):
     sections = []
-    for title, pilot, data, metric in suggestions(industry):
+    for title, pilot, data, metric in pilots:
         sections.append((title, f"{pilot}\n\n**Data needed**  \n{data}.\n\n"
                                 f"**Measure**  \n{metric}."))
     sections.append(("Before starting", "Confirm the workflow exists and agree on a success "
@@ -72,13 +72,20 @@ def local_sections(industry):
     return sections
 
 
-def report(company, industry, live, sections):
+def local_sections(industry):
+    return pilot_sections(suggestions(industry))
+
+
+def report(company, industry, mode, sections):
     def label(value):
         return re.sub(r"([^\w ])", r"\\\1", " ".join(value.split()))
 
-    note = ("Live research | AI-generated. Verify claims and source links before use."
-            if live else "Local suggestions | Prewritten examples selected by industry. "
-            "The company name is a label only. No web research or AI model was used.")
+    note = {
+        "Local suggestions": "Local suggestions | Prewritten examples selected by industry. "
+                             "The company name is a label only. No web research or AI model was used.",
+        "Gemini": "Gemini | AI-generated proposals. No web research. Verify assumptions before use.",
+        "Live research": "Live research | AI-generated. Verify claims and source links before use.",
+    }[mode]
     parts = [f"# AI use cases for {label(company)}", f"**Industry**  \n{label(industry)}", note]
     parts.extend(f"## {title}\n\n{body}" for title, body in sections)
     return "\n\n".join(parts) + "\n"

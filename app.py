@@ -3,25 +3,32 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.report import local_sections, report
+from src.gemini import GeminiError, gemini_sections
+from src.report import local_sections, pilot_sections, report
+
+
+def server_key(name):
+    if os.getenv(name):
+        return os.environ[name].strip()
+    from dotenv import dotenv_values
+
+    value = dotenv_values(Path(__file__).with_name(".env")).get(name)
+    if not value:
+        try:
+            value = st.secrets.get(name)
+        except FileNotFoundError:
+            return ""
+    return (value or "").strip()
 
 
 def configure_live():
-    if not all(os.getenv(key) for key in ("OPENAI_API_KEY", "TAVILY_API_KEY")):
-        from dotenv import load_dotenv
-        load_dotenv(Path(__file__).with_name(".env"))
-
     missing = []
     for name in ("OPENAI_API_KEY", "TAVILY_API_KEY"):
-        if not os.getenv(name):
-            try:
-                value = st.secrets.get(name)
-            except FileNotFoundError:
-                value = None
-            if value:
-                os.environ[name] = value
-            else:
-                missing.append(name)
+        value = server_key(name)
+        if value:
+            os.environ[name] = value
+        else:
+            missing.append(name)
     return missing
 
 
@@ -39,24 +46,28 @@ st.set_page_config(page_title="AI Use Case Generator", page_icon=":material/expe
 st.caption("FIELD NOTES    /    PILOT PLANNER")
 
 st.title("AI Use Case Generator")
-st.write("Choose a workflow to test, see what data it needs and decide how to measure it.")
-mode = st.radio("Mode", ["Local suggestions", "Live research"], horizontal=True)
+st.write("Turn a company and industry into a pilot plan you can download.")
+mode = st.radio("Mode", ["Local suggestions", "Gemini", "Live research"], horizontal=True)
+local = mode == "Local suggestions"
 live = mode == "Live research"
 if live:
     st.caption("Uses OpenAI and Tavily. Inputs may be shared with both services and incur charges.")
+elif mode == "Gemini":
+    st.caption("Get two tailored pilots without web search. Google receives both fields. "
+               "Use public information only. Requests may incur charges.")
 else:
     st.caption("No keys needed. Get two prewritten pilot ideas based on the industry. "
                "The company name labels your report.")
 
 with st.form("generator"):
     left, right = st.columns(2)
-    company = left.text_input("Company name", placeholder="Northwind Market").strip()
-    industry = right.text_input("Industry", placeholder="Retail").strip()
-    if not live:
+    company = left.text_input("Company name", placeholder="Northwind Market", max_chars=120).strip()
+    industry = right.text_input("Industry", placeholder="Retail", max_chars=120).strip()
+    if local:
         st.caption("Try retail, manufacturing, healthcare, finance or logistics. Other industries get a support example.")
     submitted = st.form_submit_button("Generate use cases", type="primary")
 
-if not live and "result" not in st.session_state and not submitted:
+if local and "result" not in st.session_state and not submitted:
     with st.container(border=True):
         st.caption("SAMPLE PILOT    /    RETAIL")
         st.subheader("Flag likely stockouts")
@@ -68,19 +79,29 @@ if submitted:
         st.error("Enter both a company name and an industry.")
     else:
         try:
+            gemini_key = server_key("GEMINI_API_KEY") if mode == "Gemini" else None
             missing = configure_live() if live else []
+            if mode == "Gemini" and not gemini_key:
+                missing.append("GEMINI_API_KEY")
             if missing:
-                st.error("Live research needs " + " and ".join(missing)
-                         + ". Configure the missing keys or select Local suggestions.")
+                st.error(mode + " needs " + " and ".join(missing)
+                         + ". Configure the server or select Local suggestions.")
             else:
                 if live:
                     with st.spinner("Researching the company and finding resources..."):
                         sections = live_sections(company, industry)
+                elif mode == "Gemini":
+                    with st.spinner("Designing two pilots with Gemini..."):
+                        sections = pilot_sections(gemini_sections(company, industry, gemini_key))
                 else:
                     sections = local_sections(industry)
-                st.session_state.result = (mode, report(company, industry, live, sections))
+                st.session_state.result = (mode, report(company, industry, mode, sections))
+        except GeminiError as error:
+            st.error(str(error))
         except Exception:
-            if live:
+            if mode == "Gemini":
+                st.error("Could not generate a Gemini report. Check server configuration or try Local suggestions.")
+            elif live:
                 st.error("Research failed. Check dependencies, keys, network and provider quotas, "
                          "or try Local suggestions.")
             else:

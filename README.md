@@ -1,6 +1,8 @@
 # AI Use Case Generator
 
-Enter a company and industry, choose a mode and select **Generate use cases**. Read the report in the app or save it with **Download report (.md)**.
+[Try the browser demo](https://bsid-pilot-planner.vercel.app/) to download two sample pilots. The demo uses prewritten examples and keeps your inputs on your device.
+
+For Gemini or live research, run the Streamlit app below. Enter a company and industry, choose a mode and select **Generate use cases**. Read the report in the app or save it with **Download report (.md)**.
 
 | Mode | What you get | Server keys |
 | --- | --- | --- |
@@ -13,7 +15,7 @@ Enter a company and industry, choose a mode and select **Generate use cases**. R
 Use Python 3.12 in a fresh virtual environment. These commands cover Local suggestions and Gemini.
 
 ```sh
-python -m pip install streamlit==1.41.1 python-dotenv==1.0.0
+python -m pip install streamlit==1.54.0 python-dotenv==1.2.2
 python -m streamlit run app.py
 ```
 
@@ -40,3 +42,7 @@ Use public information only in either online mode. Requests may incur charges ag
 ## Test offline
 
 Run `python -m unittest -v test_app` from the project directory. The tests simulate provider responses and need no credentials.
+
+## Build the browser demo
+
+Run `python build_demo.py` and open `dist/index.html`. The standalone page uses the examples in `src/report.py`. It has no server or API keys.

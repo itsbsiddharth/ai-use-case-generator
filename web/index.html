@@ -1,0 +1,106 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore two practical AI pilots by industry. Download a plan with data requirements and success measures.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AI Use Case Generator · Pilot planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 6vw 44px;max-width:1160px;background:#f8f8f2;color:#153d34;font:16px/1.55 system-ui,sans-serif}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0;border-bottom:1px solid #cad5cb;font-size:14px}
+footer{border:0;border-top:1px solid #cad5cb;margin-top:44px}
+a{color:inherit;text-underline-offset:4px}
+h1{font:normal clamp(42px,6vw,72px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:18px 0}
+h2{font-size:24px;line-height:1.23;letter-spacing:-.03em;margin:14px 0}
+p{max-width:64ch;margin:8px 0 20px;color:#476058}
+small{font:bold 11px monospace;letter-spacing:.1em;text-transform:uppercase}
+.intro{margin:50px 0 26px}
+form,.grid{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+form{grid-template-columns:1fr 1fr auto;align-items:end}
+input,select,button{font:inherit;background:white;color:inherit;border:1px solid #a3b7ad;border-radius:7px;padding:12px;width:100%;min-width:0}
+label{font-size:14px;font-weight:600;min-width:0}
+input,select{display:block;margin-top:6px;font-size:16px;font-weight:400;height:50px}
+button{cursor:pointer;background:#125746;color:white;padding:12px 22px;width:auto;border:0;height:50px;font-weight:600}
+button:hover{background:#08392d}
+.bar{margin:34px 0 16px;overflow-wrap:anywhere}
+#download{font-size:14px;color:#125746;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:0;height:auto}
+article{background:white;border:1px solid #d7e0d7;border-radius:12px;padding:clamp(18px,3vw,32px)}
+article:first-child{background:#e4eee4}
+article p:last-child{margin-bottom:0}
+@media(max-width:720px){form,.grid{grid-template-columns:1fr}.intro{margin-top:32px}header,footer{font-size:13px}}
+</style>
+<header><strong>AI Use Case Generator</strong><a href="https://github.com/itsbsiddharth/ai-use-case-generator">Source on GitHub ↗</a></header>
+<main>
+<div class="intro">
+<small>Field notes &nbsp; / &nbsp; Pilot planner</small>
+<h1>Find a first AI pilot.</h1>
+<p>Choose an industry for two experiments, the data each needs and a way to measure success. These are prewritten examples. Your company name labels the report and stays in your browser.</p>
+</div>
+<form id="planner">
+<label>Company name<input id="company" required maxlength="120" value="Northwind Market"></label>
+<label>Industry<select id="industry"><option>Retail</option><option>Manufacturing</option><option>Healthcare</option><option>Finance</option><option>Logistics</option><option>Other</option></select></label>
+<button>Build plan</button>
+</form>
+<section id="results" aria-live="polite">
+<div class="bar"><strong id="heading"></strong><button id="download">Download report (.md) ↓</button></div>
+<div class="grid" id="cards"></div>
+</section>
+</main>
+<footer><span>For tailored ideas, run the Gemini mode locally.</span><a href="https://github.com/itsbsiddharth/ai-use-case-generator#run-locally">Setup instructions ↗</a></footer>
+<script>
+const [ideas, general, drafting] = /*EXAMPLES*/null;
+const byId = id => document.getElementById(id);
+const company = byId('company'), industry = byId('industry');
+let report;
+function render(event) {
+  event?.preventDefault();
+  const name = company.value.trim();
+  if (!name) {
+    company.setCustomValidity('Enter a company name.');
+    company.reportValidity();
+    return;
+  }
+  const sector = industry.value;
+  const match = Object.entries(ideas).find(([terms]) => terms.split('|').includes(sector.toLowerCase()));
+  const pilots = [match ? match[1] : general, drafting];
+  byId('heading').textContent = name + ' · ' + sector;
+  byId('cards').replaceChildren();
+  report = '# AI use cases for ' + name.replace(/[^\p{L}\p{N} ]/gu, c => '\\' + c) +
+    '\n\nIndustry: ' + sector + '\n\nPrewritten examples. No web research or AI model was used.\n';
+  pilots.forEach(([title, pilot, data, metric], index) => {
+    const card = document.createElement('article');
+    function add(tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      card.append(node);
+    }
+    add('small', 'Pilot 0' + (index + 1));
+    add('h2', title);
+    add('p', pilot);
+    add('strong', 'Data needed');
+    add('p', data + '.');
+    add('strong', 'Measure');
+    add('p', metric + '.');
+    byId('cards').append(card);
+    report += '\n## ' + title + '\n\n' + pilot + '\n\n**Data needed**  \n' + data +
+      '.\n\n**Measure**  \n' + metric + '.\n';
+  });
+  byId('results').hidden = false;
+}
+byId('planner').oninput = () => {
+  company.setCustomValidity('');
+  byId('results').hidden = true;
+};
+byId('planner').onsubmit = render;
+byId('download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([report], {type:'text/markdown'}));
+  link.download = 'ai-use-cases.md';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+render();
+</script>
+</html>
